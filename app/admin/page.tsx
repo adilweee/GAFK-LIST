@@ -29,8 +29,13 @@ export default async function Admin() {
   const pending = submissions.filter((submission) => submission.status === 'pending');
   let records: any[] = [];
   if (profile.role === 'owner') {
-    const { data } = await db.from('records').select('id,level_id,player_id,proof_url,record_type,progress_percent,created_at,profiles!records_player_id_fkey(username),levels!records_level_id_fkey(name,verifier)').order('created_at', { ascending: false }).limit(300);
-    records = data ?? [];
+    const pageSize = 500;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await db.from('records').select('id,level_id,player_id,proof_url,record_type,progress_percent,created_at,profiles!records_player_id_fkey(username),levels!records_level_id_fkey(name,verifier)').order('created_at', { ascending: false }).range(offset, offset + pageSize - 1);
+      if (error || !data?.length) break;
+      records.push(...data);
+      if (data.length < pageSize) break;
+    }
   }
   return <main className="wrap">
     <div className="page-heading" id="overview"><span className="pill">{profile.role}</span><h1>Admin</h1><p className="muted">Review, placement and site management.</p></div><AdminSectionNav owner={profile.role==='owner'}/>

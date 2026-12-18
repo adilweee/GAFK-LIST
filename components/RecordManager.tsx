@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { youtubeThumbnail } from '@/lib/youtube';
 
 type RecordItem = {
@@ -18,20 +18,23 @@ type RecordItem = {
 
 export default function RecordManager({ records }: { records: RecordItem[] }) {
   const router = useRouter();
+  const [selectedLevelId, setSelectedLevelId] = useState<number | null>(null);
   const [busy, setBusy] = useState<string | number | null>(null);
   const [message, setMessage] = useState('');
-  const verifiers = new Map<number, string[]>();
-  for (const record of records) {
-    if (!verifiers.has(record.level_id)) verifiers.set(record.level_id, []);
-    const username = record.profiles?.username;
-    if (username && !verifiers.get(record.level_id)!.some((name) => name.toLowerCase() === username.toLowerCase())) {
-      verifiers.get(record.level_id)!.push(username);
-    }
-  }
+  const levels = useMemo(() => {
+    const unique = new Map<number, string>();
+    for (const record of records) unique.set(record.level_id, record.levels?.name || `Level ${record.level_id}`);
+    return [...unique.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
+  }, [records]);
+  const activeLevelId = levels.some((level) => level.id === selectedLevelId) ? selectedLevelId! : levels[0]?.id;
+  const levelRecords = records.filter((record) => record.level_id === activeLevelId);
+  const level = levelRecords[0]?.levels;
+  const verifierChoices = [...new Set(levelRecords.map((record) => record.profiles?.username).filter((name): name is string => !!name))];
 
-  async function setVerifier(levelId: number, verifier: string) {
-    setBusy(`verifier-${levelId}`);
-    const response = await fetch(`/api/admin/levels/${levelId}/verifier`, {
+  async function setVerifier(verifier: string) {
+    if (!activeLevelId) return;
+    setBusy('verifier');
+    const response = await fetch(`/api/admin/levels/${activeLevelId}/verifier`, {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ verifier }),
     });
     const body = await response.json();
@@ -53,21 +56,32 @@ export default function RecordManager({ records }: { records: RecordItem[] }) {
 
   return <section className="admin-section" id="records">
     <h2>Record Management</h2>
-    <p className="muted">Review submitted proofs, remove records, and choose a verifier from players with a record on that level. The selected verifier’s video supplies the level thumbnail.</p>
+    <p className="muted">Select a level to review all its records, remove individual records, and choose its verifier. The verifier’s video is used for the level thumbnail.</p>
     {records.length === 0 ? <p className="muted">No records to manage.</p> : <div className="card">
-      {records.map((record) => {
-        const choices = verifiers.get(record.level_id) ?? [];
-        const thumbnail = youtubeThumbnail(record.proof_url);
-        return <article className="comment" key={record.id}>
-          <div className="grid cards" style={{ alignItems: 'center' }}>
-            <div>{thumbnail && <img src={thumbnail} alt="Record video thumbnail" style={{ width: 150, borderRadius: 8 }} />}</div>
-            <div><b>{record.levels?.name || 'Unknown level'}</b><p className="muted">{record.profiles?.username || 'Unknown player'} · {record.record_type === 'list_percent' ? `${record.progress_percent}% List%` : 'Completion'} · {new Date(record.created_at).toLocaleDateString()}</p><a href={record.proof_url} target="_blank" rel="noreferrer">Watch proof</a></div>
-            <div><label className="muted" htmlFor={`verifier-${record.level_id}`}>Level verifier</label><select id={`verifier-${record.level_id}`} className="select" disabled={busy === `verifier-${record.level_id}`} value={choices.find((name) => name.toLowerCase() === (record.levels?.verifier || '').toLowerCase()) || ''} onChange={(event) => setVerifier(record.level_id, event.target.value)}><option value="">No verifier selected</option>{choices.map((name) => <option key={name} value={name}>{name}</option>)}</select></div>
-            <button className="btn danger" disabled={busy === record.id} onClick={() => deleteRecord(record)}>Delete record</button>
-          </div>
-        </article>;
-      })}
-      {records.length === 300 && <p className="muted">Showing the 300 most recent records.</p>}
+      <label className="muted" htmlFor="record-level-select">Level</label>
+      <select id="record-level-select" className="select" value={activeLevelId ?? ''} onChange={(event) => { setSelectedLevelId(Number(event.target.value)); setMessage(''); }}>
+        {levels.map((item) => <option key={item.id} value={item.id}>{item.name} · {records.filter((record) => record.level_id === item.id).length} records</option>)}
+      </select>
+      {level && <>
+        <h3>{level.name}</h3>
+        <div style={{ maxWidth: 360, marginBottom: 16 }}>
+          <label className="muted" htmlFor="level-verifier-select">Verifier</label>
+          <select id="level-verifier-select" className="select" disabled={busy === 'verifier'} value={verifierChoices.find((name) => name.toLowerCase() === (level.verifier || '').toLowerCase()) || ''} onChange={(event) => setVerifier(event.target.value)}>
+            <option value="">No verifier selected</option>
+            {verifierChoices.map((name) => <option key={name} value={name}>{name}</option>)}
+          </select>
+        </div>
+        {levelRecords.map((record) => {
+          const thumbnail = youtubeThumbnail(record.proof_url);
+          return <article className="comment" key={record.id}>
+            <div className="grid cards" style={{ alignItems: 'center' }}>
+              <div>{thumbnail && <img src={thumbnail} alt="Record video thumbnail" style={{ width: 150, borderRadius: 8 }} />}</div>
+              <div><b>{record.profiles?.username || 'Unknown player'}</b><p className="muted">{record.record_type === 'list_percent' ? `${record.progress_percent}% List%` : 'Completion'} · {new Date(record.created_at).toLocaleDateString()}</p><a href={record.proof_url} target="_blank" rel="noreferrer">Watch proof</a></div>
+              <button className="btn danger" disabled={busy === record.id} onClick={() => deleteRecord(record)}>Delete record</button>
+            </div>
+          </article>;
+        })}
+      </>}
       {message && <p className="muted" role="status">{message}</p>}
     </div>}
   </section>;
