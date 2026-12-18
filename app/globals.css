@@ -28,11 +28,11 @@ button { cursor: pointer; }
 
 .nav { position: sticky; top: 0; z-index: 20; background: var(--accent); color: #29272e; }
 .navin { position: relative; width: 100%; min-height: 64px; margin: auto; padding: 0 clamp(24px, 4.5vw, 88px); display: flex; align-items: center; gap: 32px; }
-.logo { min-width: 190px; display: flex; flex-direction: column; color: #29272e; line-height: 1.2; }
+.logo { min-width: 190px; display: flex; flex-direction: column; color: #ffffff; line-height: 1.2; }
 .logo b { font-size: 29px; letter-spacing: .02em; }
-.logo small { font-size: 14px; opacity: .76; }
+.logo small { font-size: 14px; opacity: 1; }
 .spacer { flex: 1; }
-.links { margin-left: auto; align-self: stretch; display: flex; align-items: stretch; gap: 24px; color: #302c35; font-size: 20px; }
+.links { margin-left: auto; align-self: stretch; display: flex; align-items: stretch; gap: 24px; color: #ffffff; font-size: 20px; }
 .nav__tab { display: flex; align-items: center; padding: 4px 9px 0; border-bottom: 4px solid transparent; transition: border-color .1s ease; }
 .nav__tab:hover, .nav__tab.active { border-color: #3a3441; }
 .nav__actions { position: relative; display: flex; align-items: center; gap: 12px; }
@@ -62,6 +62,8 @@ button { cursor: pointer; }
 .section-heading h2 { margin: 0; font-size: 23px; font-weight: 700; }
 .type-label-sm { color: var(--muted); font-size: 12px; }
 .list-scroll { max-height: calc(100vh - 150px); overflow-y: auto; }
+.list-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+.list-scroll::-webkit-scrollbar { display: none; }
 .template-list { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 5px; }
 .template-list .rank { width: 52px; padding: 9px 11px 9px 0; text-align: right; color: var(--muted); font-size: 16px; white-space: nowrap; }
 .template-list .level { width: 100%; }
