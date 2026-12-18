@@ -133,6 +133,12 @@ button { cursor: pointer; }
 .submission-row { grid-template-columns: 70px 1fr 150px 125px; }
 .danger { color: #f1dce0; }
 
+/* Keep page content and data tables usable on narrow phones and tablets. */
+.wrap, .card, .grid, .admin-section, .admin-results { min-width: 0; max-width: 100%; }
+.table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+img, video, iframe { max-width: 100%; }
+input, select, textarea { min-width: 0; }
+
 @media (max-width: 1100px) {
   .page-list { grid-template-columns: minmax(250px, .8fr) minmax(0, 1.6fr); }
   .meta-container { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; border-top: 1px solid var(--line); }
@@ -157,4 +163,38 @@ button { cursor: pointer; }
   .level-summary b { font-size: 13px; }
   .level-points { font-size: 12px; }
   .hide-sm { display: none; }
+  .page-list { grid-template-columns: minmax(0, 1fr); }
+  .template-list .rank { width: 38px; padding-right: 5px; font-size: 12px; }
+  .template-list .points { width: 42px; padding-left: 2px; font-size: 11px; }
+  .level-choice { grid-template-columns: 54px minmax(0, 1fr); gap: 7px; padding-inline: 5px; }
+  .level-mini-thumb { width: 54px; }
+  .meta-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .listrow { min-width: 0; }
+}
+
+@media (max-width: 480px) {
+  .navin { gap: 7px; padding-inline: 12px; }
+  .logo b { font-size: 16px; }
+  .logo small { font-size: 10px; }
+  .nav__actions { gap: 6px; }
+  .theme-select { width: 66px; padding: 5px 3px; }
+  .nav__cta { min-height: 34px; padding-inline: 8px; font-size: 11px; }
+  .menu-toggle { width: 34px; padding: 8px; }
+  .page-list { padding-inline: 12px; }
+  .page-list > section, .page-list > aside { padding-block: 15px; }
+  .section-heading h2 { font-size: 17px; }
+  .level-choice-copy b { font-size: 12px; }
+  .level-choice-copy small { font-size: 10px; }
+  .level-authors { gap: 8px; }
+  .level-stats { gap: 8px; padding-block: 12px; }
+  .level-stats span, .meta-stats span { font-size: 9px; }
+  .level-stats b { font-size: 15px; }
+  .records-table { font-size: 12px; }
+  .records-table td { padding-block: 9px; }
+  .meta-container { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .template-credit { grid-column: auto; }
+  .wrap { width: calc(100% - 24px); padding-block: 16px; }
+  .table th, .table td { padding: 9px 7px; white-space: nowrap; }
+  .listrow { grid-template-columns: 34px 64px minmax(0, 1fr) 54px; gap: 6px; }
+  .submission-row { grid-template-columns: 42px minmax(0, 1fr); }
 }

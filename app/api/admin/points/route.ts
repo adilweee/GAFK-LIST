@@ -9,7 +9,7 @@ export async function POST() {
   const db = createAdminClient();
   const { data: levels } = await db.from('levels').select('id, placement').eq('status', 'active').not('placement', 'is', null);
   for (const level of levels ?? []) {
-    const result = await db.from('levels').update({ points: pointsForPlacement(level.placement) }).eq('id', level.id);
+    const result = await db.from('levels').update({ points: pointsForPlacement(level.placement, levels?.length ?? 0) }).eq('id', level.id);
     if (result.error) return NextResponse.json({ error: result.error.message }, { status: 400 });
   }
   await rebuildPlayerPoints();

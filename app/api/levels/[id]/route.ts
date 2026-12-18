@@ -12,7 +12,7 @@ export async function DELETE(_: Request, { params }: { params: Promise<{ id: str
   if (deleted.error) return NextResponse.json({ error: deleted.error.message }, { status: 400 });
   const { data: remaining } = await db.from('levels').select('id').eq('status', 'active').not('placement', 'is', null).order('placement');
   for (const level of remaining ?? []) { const result = await db.from('levels').update({ placement: -Number(level.id) }).eq('id', level.id); if (result.error) return NextResponse.json({ error: result.error.message }, { status: 400 }); }
-  for (const [index, level] of (remaining ?? []).entries()) { const placement = index + 1; const result = await db.from('levels').update({ placement, points: pointsForPlacement(placement) }).eq('id', level.id); if (result.error) return NextResponse.json({ error: result.error.message }, { status: 400 }); }
+  for (const [index, level] of (remaining ?? []).entries()) { const placement = index + 1; const result = await db.from('levels').update({ placement, points: pointsForPlacement(placement, remaining?.length ?? 0) }).eq('id', level.id); if (result.error) return NextResponse.json({ error: result.error.message }, { status: 400 }); }
   await rebuildPlayerPoints();
   return NextResponse.json({ ok: true });
 }
