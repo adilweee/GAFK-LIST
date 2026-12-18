@@ -1,7 +1,6 @@
 import { createAdminClient } from '@/lib/supabase-admin';
 import { currentProfile } from '@/lib/auth';
 import AdminSubmissionActions from '@/components/AdminSubmissionActions';
-import PlacementForm from '@/components/PlacementForm';
 import UserRoleManager from '@/components/UserRoleManager';
 import PlacedLevelManager from '@/components/PlacedLevelManager';
 import PointsRecalculator from '@/components/PointsRecalculator';
@@ -13,6 +12,8 @@ import SnapshotButton from '@/components/SnapshotButton';
 import AdminSectionNav from '@/components/AdminSectionNav';
 import ReportManager from '@/components/ReportManager';
 import RecordManager from '@/components/RecordManager';
+import PendingPlacementQueue from '@/components/PendingPlacementQueue';
+import AredlUnmatchedQueue from '@/components/AredlUnmatchedQueue';
 
 export default async function Admin() {
   const profile = await currentProfile();
@@ -46,7 +47,8 @@ export default async function Admin() {
     {profile.role === 'owner' && <PointsRecalculator />}
     {profile.role === 'owner' && <section id="site"><MaintenanceToggle enabled={maintenanceEnabled} /><SiteResetButton /><AnnouncementForm /></section>}
     {profile.role === 'owner' && <SnapshotButton />}
-    <section className="admin-section" id="placement"><h2>Placement Queue</h2>{(queue ?? []).length === 0 ? <p className="muted">No approved levels are waiting for placement.</p> : queue?.map((level) => <article className="card" key={level.id}><b>{level.name}</b><p className="muted">Level ID {level.gd_level_id} · Creator: {level.creator || 'Unknown'}</p><PlacementForm levelId={level.id} currentPlacement={level.placement} /></article>)}</section>
+    <PendingPlacementQueue levels={(queue ?? []) as any[]} />
+    <AredlUnmatchedQueue />
     <PlacedLevelManager levels={placedLevels} canDelete={profile.role === 'owner'} />
     <ReportManager reports={reportData??[]}/>
     <section className="admin-section" id="activity"><h2>Moderator Activity</h2><div className="card">{(activityData??[]).length?(activityData??[]).map((x:any)=><p key={`${x.created_at}-${x.action}`}><b>{x.profiles?.username??'System'}</b> {x.action} — {x.detail||x.target_type}<br/><span className="muted">{new Date(x.created_at).toLocaleString()}</span></p>):<p className="muted">No activity recorded yet.</p>}</div></section>

@@ -79,7 +79,7 @@ export default function LevelBrowser({ levels, players, initialLevelId }: { leve
 
     <aside className="meta-container">
       <section className="meta-block"><h3>About GAFK</h3><p>A community-driven Geometry Dash difficulty list. Browse levels, watch verifier proofs and follow player records.</p></section>
-      <section className="meta-block"><h3>List stats</h3><ul className="meta-stats"><li><span>ACTIVE LEVELS</span><b>{ordered.length}</b></li><li><span>PLAYERS</span><b>{players}</b></li><li><span>MAX POINTS</span><b>250</b></li></ul></section>
+      <section className="meta-block"><h3>List stats</h3><ul className="meta-stats"><li><span>ACTIVE LEVELS</span><b>{ordered.length}</b></li><li><span>PLAYERS</span><b>{players}</b></li><li><span>MAX POINTS</span><b>1000</b></li></ul></section>
       <section className="meta-block meta-links"><h3>Explore</h3><Link href="/leaderboard">Leaderboard</Link><Link href="/search">Search levels</Link><Link href="/compare">Compare levels</Link><Link href="/rules">Rules</Link></section>
       <footer className="template-credit">Layout inspired by <a href="https://tsl.pages.dev/" target="_blank" rel="noreferrer">The Shitty List template</a>.</footer>
     </aside>

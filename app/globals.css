@@ -131,6 +131,13 @@ button { cursor: pointer; }
 .leaderboard-table tbody tr:hover { background: var(--panel2); }
 .admin-section-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
 .admin-section-nav a { padding: 8px 11px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); }
+.placement-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+.aredl-unmatched-box { margin: 16px 0 24px; border-color: #a76be0; }
+.aredl-unmatched-box > p { margin: 0 0 12px; }
+.aredl-unmatched-list { display: grid; gap: 8px; }
+.aredl-unmatched-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.aredl-unmatched-row .muted { margin-top: 4px; }
+.aredl-unmatched-row .btn { flex: 0 0 auto; }
 .comment { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .comment-form { display: grid; gap: 10px; margin-top: 14px; }
 .comment-form textarea, textarea { min-height: 90px; resize: vertical; }
@@ -211,6 +218,8 @@ input, select, textarea { min-width: 0; }
   .leaderboard-table th:last-child, .leaderboard-table td:last-child { width: 120px; }
   .leaderboard-table th, .leaderboard-table td { padding: 11px 8px; font-size: 16px; }
   .admin-users-table { min-width: 700px; }
+  .aredl-unmatched-row { align-items: stretch; flex-direction: column; }
+  .aredl-unmatched-row .btn { align-self: flex-start; }
   .listrow { grid-template-columns: 34px 64px minmax(0, 1fr) 54px; gap: 6px; }
   .submission-row { grid-template-columns: 42px minmax(0, 1fr); }
 }
