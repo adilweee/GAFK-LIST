@@ -4,7 +4,7 @@ import LevelListRow from '@/components/LevelListRow';
 
 export default async function Home() {
   const db = await createClient();
-  const { data: levelsData } = await db.from('levels').select('*, records(proof_url, created_at)').eq('status', 'active').order('placement', { ascending: true }).limit(100);
+  const { data: levelsData } = await db.from('levels').select('*, records(proof_url, created_at, profiles(username))').eq('status', 'active').order('placement', { ascending: true }).limit(100);
   const levels = levelsData ?? [];
   const { count: players } = await db.from('profiles').select('*', { count: 'exact', head: true });
   const {data:settings}=await db.from('site_settings').select('featured_level_id').eq('id',true).maybeSingle(); const featured=levels.find((x:any)=>x.id===settings?.featured_level_id);

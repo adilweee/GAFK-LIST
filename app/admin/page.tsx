@@ -12,6 +12,7 @@ import SiteResetButton from '@/components/SiteResetButton';
 import SnapshotButton from '@/components/SnapshotButton';
 import AdminSectionNav from '@/components/AdminSectionNav';
 import ReportManager from '@/components/ReportManager';
+import RecordManager from '@/components/RecordManager';
 
 export default async function Admin() {
   const profile = await currentProfile();
@@ -26,10 +27,16 @@ export default async function Admin() {
   const { data: activityData } = await db.from('activity_log').select('action,target_type,target_id,detail,created_at,profiles(username)').order('created_at',{ascending:false}).limit(30);
   const { data: reportData } = await db.from('reports').select('id,reason,status,comment_id,created_at,profiles!reports_reporter_id_fkey(username)').order('created_at',{ascending:false}).limit(100);
   const pending = submissions.filter((submission) => submission.status === 'pending');
+  let records: any[] = [];
+  if (profile.role === 'owner') {
+    const { data } = await db.from('records').select('id,level_id,player_id,proof_url,record_type,progress_percent,created_at,profiles!records_player_id_fkey(username),levels!records_level_id_fkey(name,verifier)').order('created_at', { ascending: false }).limit(300);
+    records = data ?? [];
+  }
   return <main className="wrap">
     <div className="page-heading" id="overview"><span className="pill">{profile.role}</span><h1>Admin</h1><p className="muted">Review, placement and site management.</p></div><AdminSectionNav owner={profile.role==='owner'}/>
     <div className="grid cards"><div className="card"><b>{pending.length}</b><div className="muted">Pending reviews</div></div><div className="card"><b>{queue?.length ?? 0}</b><div className="muted">Waiting for placement</div></div></div>
     {profile.role === 'owner' && <section className="admin-section" id="submissions"><h2>Submission Review</h2>{pending.length === 0 ? <p className="muted">No pending submissions.</p> : pending.map((submission) => <article className="card" key={submission.id}><b>{submission.level_name}</b><p className="muted">Level ID {submission.gd_level_id} · Creator: {submission.creator || 'Unknown'} · Submitted by {submission.profiles?.username || 'Unknown'}</p><a className="btn secondary" href={submission.youtube_url} target="_blank" rel="noreferrer">Watch proof</a><AdminSubmissionActions submissionId={submission.id} /></article>)}</section>}
+    {profile.role === 'owner' && <RecordManager records={records} />}
     {profile.role === 'owner' && <div id="users"><UserRoleManager players={players} /></div>}
     {profile.role === 'owner' && <PointsRecalculator />}
     {profile.role === 'owner' && <section id="site"><MaintenanceToggle enabled={maintenanceEnabled} /><SiteResetButton /><AnnouncementForm /></section>}
