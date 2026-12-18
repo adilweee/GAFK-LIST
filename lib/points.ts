@@ -1,12 +1,6 @@
 import { createAdminClient } from './supabase-admin';
 
-/** Scores scale evenly across the current placed list: #1 earns 250 and the last place earns 1. */
-export const pointsForPlacement = (placement: number, totalPlaced: number) => {
-  if (placement < 1 || totalPlaced < 1) return 0;
-  if (totalPlaced === 1) return 250;
-  const boundedPlacement = Math.min(placement, totalPlaced);
-  return Math.max(1, Math.round(250 - ((boundedPlacement - 1) * 249) / (totalPlaced - 1)));
-};
+export const pointsForPlacement = (placement: number) => Math.max(0, 250 - (placement - 1) * 3);
 
 /** Rebuild totals after a record or placement changes. Kept server-only. */
 export async function rebuildPlayerPoints() {
