@@ -13,7 +13,6 @@ import AdminSectionNav from '@/components/AdminSectionNav';
 import ReportManager from '@/components/ReportManager';
 import RecordManager from '@/components/RecordManager';
 import PendingPlacementQueue from '@/components/PendingPlacementQueue';
-import AredlUnmatchedQueue from '@/components/AredlUnmatchedQueue';
 
 export default async function Admin() {
   const profile = await currentProfile();
@@ -48,7 +47,6 @@ export default async function Admin() {
     {profile.role === 'owner' && <section id="site"><MaintenanceToggle enabled={maintenanceEnabled} /><SiteResetButton /><AnnouncementForm /></section>}
     {profile.role === 'owner' && <SnapshotButton />}
     <PendingPlacementQueue levels={(queue ?? []) as any[]} />
-    <AredlUnmatchedQueue />
     <PlacedLevelManager levels={placedLevels} canDelete={profile.role === 'owner'} />
     <ReportManager reports={reportData??[]}/>
     <section className="admin-section" id="activity"><h2>Moderator Activity</h2><div className="card">{(activityData??[]).length?(activityData??[]).map((x:any)=><p key={`${x.created_at}-${x.action}`}><b>{x.profiles?.username??'System'}</b> {x.action} — {x.detail||x.target_type}<br/><span className="muted">{new Date(x.created_at).toLocaleString()}</span></p>):<p className="muted">No activity recorded yet.</p>}</div></section>
