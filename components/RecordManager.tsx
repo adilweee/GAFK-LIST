@@ -16,7 +16,7 @@ type RecordItem = {
   levels: { name: string; verifier: string | null } | null;
 };
 
-export default function RecordManager({ records }: { records: RecordItem[] }) {
+export default function RecordManager({ records, canDelete, canEdit }: { records: RecordItem[]; canDelete: boolean; canEdit: boolean }) {
   const router = useRouter();
   const [selectedLevelId, setSelectedLevelId] = useState<number | null>(null);
   const [busy, setBusy] = useState<string | number | null>(null);
@@ -64,20 +64,20 @@ export default function RecordManager({ records }: { records: RecordItem[] }) {
       </select>
       {level && <>
         <h3>{level.name}</h3>
-        <div style={{ maxWidth: 360, marginBottom: 16 }}>
+        {canEdit && <div style={{ maxWidth: 360, marginBottom: 16 }}>
           <label className="muted" htmlFor="level-verifier-select">Verifier</label>
           <select id="level-verifier-select" className="select" disabled={busy === 'verifier'} value={verifierChoices.find((name) => name.toLowerCase() === (level.verifier || '').toLowerCase()) || ''} onChange={(event) => setVerifier(event.target.value)}>
             <option value="">No verifier selected</option>
             {verifierChoices.map((name) => <option key={name} value={name}>{name}</option>)}
           </select>
-        </div>
+        </div>}
         {levelRecords.map((record) => {
           const thumbnail = youtubeThumbnail(record.proof_url);
           return <article className="comment" key={record.id}>
             <div className="grid cards" style={{ alignItems: 'center' }}>
               <div>{thumbnail && <img src={thumbnail} alt="Record video thumbnail" style={{ width: 150, borderRadius: 8 }} />}</div>
               <div><b>{record.profiles?.username || 'Unknown player'}</b><p className="muted">{record.record_type === 'list_percent' ? `${record.progress_percent}% List%` : 'Completion'} · {new Date(record.created_at).toLocaleDateString()}</p><a href={record.proof_url} target="_blank" rel="noreferrer">Watch proof</a></div>
-              <button className="btn danger" disabled={busy === record.id} onClick={() => deleteRecord(record)}>Delete record</button>
+              {canDelete && <button className="btn danger" disabled={busy === record.id} onClick={() => deleteRecord(record)}>Delete record</button>}
             </div>
           </article>;
         })}

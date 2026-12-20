@@ -8,7 +8,7 @@ export default async function Announcements() {
     currentProfile(),
   ]);
   const announcements = data ?? [];
-  const canDelete = profile?.role === 'owner';
+  const canDelete = hasPermission(profile, 'announcements.manage');
 
   return <main className="wrap"><h1>Announcements</h1>
     {announcements.length === 0 ? <p className="muted">No announcements.</p> : announcements.map((a: any) => <article className="card" key={a.id}>
@@ -17,3 +17,4 @@ export default async function Announcements() {
     </article>)}
   </main>;
 }
+import { hasPermission } from '@/lib/permissions';

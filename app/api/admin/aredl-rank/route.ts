@@ -1,3 +1,4 @@
+import { hasPermission } from '@/lib/permissions';
 import { NextResponse } from 'next/server';
 import { currentProfile } from '@/lib/auth';
 import { fetchAredlLevels, matchGafkLevelsToAredl } from '@/lib/aredl-matching';
@@ -6,7 +7,7 @@ import { createAdminClient } from '@/lib/supabase-admin';
 
 export async function POST() {
   const profile = await currentProfile();
-  if (!profile || !['owner', 'moderator'].includes(profile.role)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  if (!profile || (!hasPermission(profile, 'levels.aredl') || !hasPermission(profile, 'levels.place'))) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
   let aredl;
   try { aredl = await fetchAredlLevels(); }

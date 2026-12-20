@@ -1,3 +1,4 @@
+import { hasPermission } from '@/lib/permissions';
 import { NextResponse } from 'next/server';
 import { currentProfile } from '@/lib/auth';
 import { pointsForPlacement, rebuildPlayerPoints } from '@/lib/points';
@@ -5,7 +6,7 @@ import { createAdminClient } from '@/lib/supabase-admin';
 
 export async function POST() {
   const profile = await currentProfile();
-  if (!profile || !['owner', 'moderator'].includes(profile.role)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  if (!profile || (!hasPermission(profile, 'levels.aredl') || !hasPermission(profile, 'levels.place'))) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   const db = createAdminClient();
   const { data, error } = await db.from('levels').select('id,placement,aredl_placement').eq('status', 'active').not('placement', 'is', null).order('placement');
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });

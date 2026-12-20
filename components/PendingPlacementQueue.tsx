@@ -7,7 +7,7 @@ import { updateUnmatchedAredlEntries, type UnmatchedAredlEntry } from '@/compone
 
 type PendingLevel = { id: number; gd_level_id: string; name: string; creator: string | null; placement: null };
 
-export default function PendingPlacementQueue({ levels }: { levels: PendingLevel[] }) {
+export default function PendingPlacementQueue({ levels, canAuto }: { levels: PendingLevel[]; canAuto: boolean }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const router = useRouter();
@@ -30,9 +30,9 @@ export default function PendingPlacementQueue({ levels }: { levels: PendingLevel
   return <section className="admin-section" id="placement">
     <h2>Placement Queue</h2>
     <p className="muted">Place levels manually, or auto-place the ones that match AREDL by name and creator.</p>
-    <button className="btn" type="button" onClick={autoPlace} disabled={busy || levels.length === 0}>
+    {canAuto && <button className="btn" type="button" onClick={autoPlace} disabled={busy || levels.length === 0}>
       {busy ? 'Matching and placing…' : 'Auto-place AREDL matches'}
-    </button>
+    </button>}
     {message && <p className="muted" role="status">{message}</p>}
     {levels.length === 0 ? <p className="muted">No approved levels are waiting for placement.</p> : <div className="admin-results">
       {levels.map((level) => <article className="card" key={level.id}>

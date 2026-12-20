@@ -1,3 +1,4 @@
+import { hasPermission } from '@/lib/permissions';
 import { NextResponse } from 'next/server';
 import { currentProfile } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase-admin';
@@ -5,7 +6,7 @@ import { logActivity } from '@/lib/activity';
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const owner = await currentProfile();
-  if (!owner || owner.role !== 'owner') return NextResponse.json({ error: 'Owner only.' }, { status: 403 });
+  if (!owner || hasPermission(owner, 'levels.verifier') === false) return NextResponse.json({ error: 'Owner only.' }, { status: 403 });
   const { id } = await params;
   const body = await request.json();
   if (typeof body.verifier !== 'string') return NextResponse.json({ error: 'Invalid verifier.' }, { status: 400 });

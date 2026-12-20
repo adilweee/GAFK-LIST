@@ -1,3 +1,4 @@
+import { hasPermission } from '@/lib/permissions';
 import { NextResponse } from 'next/server';
 import { currentProfile } from '@/lib/auth';
 import { rebuildPlayerPoints } from '@/lib/points';
@@ -7,7 +8,7 @@ import { discordNotice } from '@/lib/discord';
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const reviewer = await currentProfile();
-  if (!reviewer || reviewer.role !== 'owner') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  if (!reviewer || hasPermission(reviewer, 'submissions.review') === false) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   const { id } = await params;
   const { decision } = await req.json();
   if (!['approve', 'reject'].includes(decision)) return NextResponse.json({ error: 'Invalid review action.' }, { status: 400 });

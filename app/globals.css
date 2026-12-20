@@ -297,3 +297,19 @@ input, select, textarea { min-width: 0; }
   .nav__tab { padding-inline: 8px; font-size: 15px; }
   .level-authors span { font-size: 11px; }
 }
+
+/* Profile achievements and frames */
+.profile-frame { display:inline-flex; align-items:center; justify-content:center; width:88px; height:88px; padding:4px; border-radius:50%; vertical-align:middle; margin-right:12px; box-sizing:border-box; }
+.profile-frame .profile-avatar,.avatar-initial { width:78px; height:78px; margin:0; border-radius:50%; border:0; }
+.avatar-initial { display:grid; place-items:center; background:var(--panel, #303039); font-size:2rem; font-weight:700; }
+.frame-amethyst { background:linear-gradient(135deg,#e9b8ff,#7d39dc,#c677ff); }
+.frame-aurora { background:conic-gradient(#63efcb,#4b8fff,#a958ff,#63efcb); }
+.frame-gold { background:linear-gradient(135deg,#fff2a0,#bd7d12,#ffe174); }
+.frame-prism { background:conic-gradient(#ff669c,#ffca66,#74f6b1,#67cfff,#ae72ff,#ff669c); }
+.frame-crown { background:linear-gradient(135deg,#fff8cc,#e6a300,#fff2a0,#a55c00); box-shadow:0 0 12px #dca51a88; }
+.achievement-badge { display:inline-flex; align-items:center; padding:5px 10px; margin:3px 5px; border:1px solid #aa6feb; border-radius:20px; color:#f3e6ff; background:#442b62; font-weight:600; font-size:.9rem; }
+.achievement-badge.locked { background:transparent; border-color:#666; color:#bbb; }
+.badge-list { display:flex; flex-wrap:wrap; gap:4px; }
+.permission-group { display:grid; gap:7px; margin:12px 0; padding:12px; border:1px solid #60606b; border-radius:8px; }
+.permission-group label { display:flex; align-items:center; gap:8px; }
+.permission-group input { accent-color:#a66bea; }

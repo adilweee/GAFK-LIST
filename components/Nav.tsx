@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import ThemeToggle from '@/components/ThemeToggle';
+import { canAccessAdmin } from '@/lib/permissions';
 
-type NavProfile = { username: string; role: string } | null;
+type NavProfile = { username: string; role: string; permissions?: string[] } | null;
 
 export default function Nav({ profile }: { profile: NavProfile }) {
   const pathname = usePathname();
@@ -14,7 +15,7 @@ export default function Nav({ profile }: { profile: NavProfile }) {
   const extras = [
     ['Compare levels', '/compare'], ['List% records', '/list-percent'], ['Announcements', '/announcements'],
     ['Rules', '/rules'], ['Time Machine', '/time-machine'], ['Changelog', '/changelog'], ['Reports', '/report'], ['Legacy', '/legacy'],
-    ...(profile && ['owner', 'moderator'].includes(profile.role) ? [['Admin panel', '/admin']] : []),
+    ...(canAccessAdmin(profile) ? [['Admin panel', '/admin']] : []),
     ...(profile ? [[`Profile · ${profile.username}`, `/users/${encodeURIComponent(profile.username)}`]] : [['Log in', '/login'], ['Register', '/register']]),
   ];
   return <header className="nav">

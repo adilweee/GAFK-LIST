@@ -9,12 +9,12 @@ GAFK LIST v0.3 — Public Geometry Dash difficulty list MVP.
 
 ## Roles
 - `user`: submit levels, view records and leaderboards
-- `moderator`: placement only, after owner approval
+- Custom roles: owner selects individual permissions and assigns roles in the admin panel.
 - `owner`: full admin control
 
 ## Local setup
 1. Create a free Supabase project.
-2. Open SQL Editor and run `migrations/001_initial.sql` **once**.
+2. Open SQL Editor and run the files in `migrations/` in numerical order, once each. For an existing installation, run only the migrations not yet applied. Migration `006_roles_and_cosmetics.sql` enables custom roles, badges and profile frames.
 3. Copy `.env.example` to `.env.local` and fill the values.
 4. Set `OWNER_USERNAME` to the owner's username.
 5. Keep `SUPABASE_SERVICE_ROLE_KEY` server-only. Never put it in client-side code or commit it.

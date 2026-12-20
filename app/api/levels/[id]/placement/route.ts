@@ -1,3 +1,4 @@
+import { hasPermission } from '@/lib/permissions';
 import { NextResponse } from 'next/server';
 import { currentProfile } from '@/lib/auth';
 import { pointsForPlacement, rebuildPlayerPoints } from '@/lib/points';
@@ -7,7 +8,7 @@ import { discordNotice } from '@/lib/discord';
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const profile = await currentProfile();
-  if (!profile || !['owner', 'moderator'].includes(profile.role)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  if (!profile || hasPermission(profile, 'levels.place') === false) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   const { id } = await params;
   const { placement } = await req.json();
   if (!Number.isInteger(placement) || placement < 1) return NextResponse.json({ error: 'Placement must be a positive whole number.' }, { status: 400 });

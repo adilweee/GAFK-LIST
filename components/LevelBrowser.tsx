@@ -44,6 +44,12 @@ export default function LevelBrowser({ levels, players, initialLevelId }: { leve
   const video = youtubeEmbed(proof?.proof_url);
 
   return <main className="page-list">
+    <div className="mobile-level-picker-wrap">
+      <label htmlFor="mobile-level-picker">Choose a level</label>
+      <select id="mobile-level-picker" className="mobile-level-picker" value={selected?.id ?? ''} onChange={(event) => setSelectedId(Number(event.target.value))}>
+        {ordered.map((level) => <option key={level.id} value={level.id}>{level.placement ? `#${level.placement} · ` : ''}{level.name} · {level.creator || 'Unknown creator'}</option>)}
+      </select>
+    </div>
     <section className="list-container" aria-label="Level list">
       <div className="section-heading"><h2>GAFK List</h2><span className="type-label-sm">{ordered.length} levels</span></div>
       {ordered.length === 0 ? <p className="empty-state">No levels placed yet.</p> : <div className="list-scroll"><table className="template-list"><tbody>
